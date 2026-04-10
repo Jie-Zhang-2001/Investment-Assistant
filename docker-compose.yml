@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  fastapi:
+    build: ./api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app
+      - ./core:/app/core
+      - ./streams:/app/streams
+      - ./db:/app/db
+      - ./tests:/app/tests
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  streamlit:
+    build: ./dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./dashboard:/app
+    env_file: .env
+    depends_on:
+      - fastapi
+
+  celery_worker:
+    build: ./api
+    command: celery -A tasks.celery_app worker --loglevel=info
+    volumes:
+      - ./api:/app
+      - ./core:/app/core
+      - ./streams:/app/streams
+      - ./db:/app/db
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build: ./api
+    command: celery -A tasks.celery_app beat --loglevel=info
+    volumes:
+      - ./api:/app
+      - ./core:/app/core
+      - ./streams:/app/streams
+      - ./db:/app/db
+    env_file: .env
+    depends_on:
+      - celery_worker
+
+volumes:
+  postgres_data:
