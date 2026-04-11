@@ -33,6 +33,7 @@ services:
       - ./api:/app
       - ./core:/app/core
       - ./streams:/app/streams
+      - ./schemas:/app/schemas
       - ./db:/app/db
       - ./tests:/app/tests
     env_file: .env
@@ -59,6 +60,7 @@ services:
       - ./api:/app
       - ./core:/app/core
       - ./streams:/app/streams
+      - ./schemas:/app/schemas
       - ./db:/app/db
     env_file: .env
     depends_on:
@@ -74,6 +76,7 @@ services:
       - ./api:/app
       - ./core:/app/core
       - ./streams:/app/streams
+      - ./schemas:/app/schemas
       - ./db:/app/db
     env_file: .env
     depends_on:
