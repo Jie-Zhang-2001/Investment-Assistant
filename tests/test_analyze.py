@@ -31,9 +31,9 @@ async def test_analyze_schema(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["ticker"] == "AAPL"
-    assert body["agents_active"] == []
     assert "staleness" in body
     assert "reasoning_chain" in body
+    assert body["conviction_score"] is None  # no brief until M15
 
 
 @pytest.mark.asyncio

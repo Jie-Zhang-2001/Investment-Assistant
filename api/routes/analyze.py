@@ -28,14 +28,15 @@ async def analyze(
     r: redis_lib.Redis = Depends(get_redis),
 ):
     ticker = ticker.upper()
-    await orchestrator_run(ticker, inputs_snapshot={"ticker": ticker})
+    result = await orchestrator_run(ticker, inputs_snapshot={"ticker": ticker})
     staleness = build_staleness_map(ticker, r)
     return SignalBundle(
         ticker=ticker,
         analyzed_at=datetime.now(timezone.utc),
-        agents_active=[],
+        conviction_score=result.get("score"),
+        horizon=result.get("horizon"),
         staleness=staleness,
-        reasoning_chain=[f"fan_out: 0 active agents"],
+        reasoning_chain=result.get("reasoning_chain", []),
     )
 
 
@@ -49,7 +50,6 @@ async def signals(
     return SignalBundle(
         ticker=ticker,
         analyzed_at=datetime.now(timezone.utc),
-        agents_active=[],
         staleness=staleness,
     )
 
@@ -98,6 +98,6 @@ async def episodes(
         {"ticker": ticker, "limit": limit},
     )
     return [
-            EpisodeRow(**{**dict(row), "episode_id": str(row["episode_id"])})
-            for row in result.mappings()
-        ]
+        EpisodeRow(**{**dict(row), "episode_id": str(row["episode_id"])})
+        for row in result.mappings()
+    ]

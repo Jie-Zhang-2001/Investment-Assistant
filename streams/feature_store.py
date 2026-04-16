@@ -25,6 +25,11 @@ TTL_MAP: dict[str, int] = {
     "conviction": 86_400,
     "earnings": 7_776_000,
     "filings": 7_776_000,
+    # Flink-written keys (M17+) — included now so staleness tracking is consistent
+    "intraday_alert": 14_400,    # 4h
+    "drift_alert": 86_400,       # 24h
+    "regime_alert": 86_400,      # 24h
+    "prescore_divergence": 86_400,  # 24h
 }
 
 
