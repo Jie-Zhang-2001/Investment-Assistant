@@ -18,12 +18,18 @@ class StalenessMap(BaseModel):
     conviction: FeatureFreshness
     earnings: FeatureFreshness
     filings: FeatureFreshness
+    intraday_alert: FeatureFreshness
+    drift_alert: FeatureFreshness
+    regime_alert: FeatureFreshness
+    prescore_divergence: FeatureFreshness
 
 
 class SignalBundle(BaseModel):
     ticker: str
     analyzed_at: datetime
-    agents_active: list[str]
+    # conviction_score and horizon populated once synthesizer runs (M15+)
+    conviction_score: float | None = None
+    horizon: str | None = None
     technical: dict | None = None
     fundamental: dict | None = None
     alpha: dict | None = None

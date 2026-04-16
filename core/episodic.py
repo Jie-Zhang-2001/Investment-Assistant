@@ -30,6 +30,7 @@ def record_episode(agent_name: str) -> Callable:
 
             duration_ms = int((time.monotonic() - t0) * 1000)
 
+            result = result or {}
             await _insert_episode(
                 episode_id=str(uuid4()),
                 agent_name=agent_name,
